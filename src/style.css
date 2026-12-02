@@ -46,7 +46,7 @@ main{max-width:1390px;margin:auto;padding:34px 32px 0}
 .panel-head{padding:21px 22px 14px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
 .panel-head p{margin-top:5px;color:var(--muted);font-size:.88rem}
 .upload-layout{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(240px,1fr);gap:19px;margin-bottom:21px}
-.dropzone{position:relative;margin:0 22px;background:#f8fafd;border:1px dashed #b5c0d2;border-radius:10px;min-height:178px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px;text-align:center;overflow-wrap:anywhere}
+.dropzone{position:relative;margin:0 22px;background:#e8edf4;border:1px dashed #96a6bd;border-radius:10px;min-height:178px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px;text-align:center;overflow-wrap:anywhere}
 .drop-active{border-color:var(--red);background:#fff3f5}
 .upload-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:11px;background:#e8edf6;color:#3c5176;margin-bottom:4px}
 .dropzone .btn{margin-top:6px}
