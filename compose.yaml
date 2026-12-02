@@ -1,0 +1,9 @@
+name: pse-articulos-sin-inventario
+
+
+services:
+  frontend:
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:${PSE_PORT:-3000}:8080"
