@@ -13,7 +13,9 @@ cd pse-articulos-sin-inventario
 docker compose up --build -d --wait
 ```
 
-Abre la aplicación en [http://127.0.0.1:3000/](http://127.0.0.1:3000/). Docker ejecuta las pruebas y la compilación de React antes de iniciar Nginx sin privilegios. El puerto 3000 se publica en la interfaz local del servidor.
+Abre la aplicación en [http://127.0.0.1:3000/](http://127.0.0.1:3000/). Docker ejecuta las pruebas y la compilación de React antes de iniciar Nginx sin privilegios. El puerto 3000 se publica por HTTP en todas las interfaces IPv4 del servidor. En un VPS, abre `http://IP_PUBLICA:3000/` y permite TCP 3000 en el firewall para las IP autorizadas.
+
+Para limitar el servicio a la interfaz local, ejecuta `PSE_HOST=127.0.0.1 docker compose up -d --wait`.
 
 Comprueba el contenedor:
 
@@ -22,7 +24,7 @@ docker compose ps
 curl -fsSI http://127.0.0.1:3000/
 ```
 
-Para servirlo con un dominio, apunta el DNS a tu servidor y configura en el mismo servidor un proxy inverso con HTTPS que reenvíe al puerto local 3000. Sirve la app en la raíz del dominio. El acceso y las cargas se administran en el navegador para la demo. Un despliegue con usuarios y permisos reales requiere autenticación y autorización de servidor.
+Para servirlo con un dominio, limita el puerto 3000 a la interfaz local, apunta el DNS a tu servidor y configura en el mismo servidor un proxy inverso con HTTPS que reenvíe al puerto local 3000. Sirve la app en la raíz del dominio. El acceso y las cargas se administran en el navegador para la demo. Un despliegue con usuarios y permisos reales requiere autenticación y autorización de servidor.
 
 Si el puerto 3000 está ocupado, usa `PSE_PORT=3001 docker compose up --build -d --wait` y ajusta la URL o el proxy.
 

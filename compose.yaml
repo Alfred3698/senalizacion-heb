@@ -6,4 +6,4 @@ services:
     build:
       context: .
     ports:
-      - "127.0.0.1:${PSE_PORT:-3000}:8080"
+      - "${PSE_HOST:-0.0.0.0}:${PSE_PORT:-3000}:8080"
