@@ -83,7 +83,8 @@ function Workspace({ username, onSignOut }: { username: string; onSignOut: () =>
     const fileContent = fingerprint(rows)
     const existing = state.batches.find(item => ['Nuevo', 'En revisión', 'Aprobado'].includes(item.status) && fingerprint(item.rows) === fileContent)
     if (existing) { select(existing); setNotice('Esta carga ya existe. Se abrió su registro.'); return }
-    const created: Batch = { id: crypto.randomUUID(), name, rows, status: 'Nuevo', createdAt: new Date().toISOString(), creator: username }
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
+    const created: Batch = { id, name, rows, status: 'Nuevo', createdAt: new Date().toISOString(), creator: username }
     moveFocus.current = true
     setDetail(created.id)
     commit({ ...state, batches: [created, ...state.batches] }, 'Archivo validado. Revisa los registros antes de enviarlo.')
