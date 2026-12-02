@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, Bell, CalendarDays, ClipboardCheck, FileSpreadsheet, History, House, ListChecks, LogOut, Search, Tag, Info, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, Bell, CalendarDays, ClipboardCheck, FileSpreadsheet, History, House, ListChecks, LogOut, Menu, Search, Tag, Info, ArrowUpRight, X } from 'lucide-react'
 import { BatchDetail, type BatchAction } from './components/BatchDetail'
 import { BatchTable } from './components/Tables'
 import { Upload } from './components/Upload'
@@ -40,6 +40,8 @@ function Workspace({ username, onSignOut }: { username: string; onSignOut: () =>
   const [state, setState] = useState(() => load())
   const heading = useRef<HTMLHeadingElement>(null)
   const moveFocus = useRef(true)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuToggle = useRef<HTMLButtonElement>(null)
   const [page, setPage] = useState<Page>('upload')
   const [detail, setDetail] = useState<string>()
   const [query, setQuery] = useState('')
@@ -58,6 +60,8 @@ function Workspace({ username, onSignOut }: { username: string; onSignOut: () =>
 
   function navigate(next: Page) {
     moveFocus.current = page !== next || Boolean(detail)
+    if (menuOpen && !moveFocus.current) heading.current?.focus()
+    setMenuOpen(false)
     setPage(next); setDetail(undefined); setQuery(''); setError(''); setNotice('')
   }
   function changeRole(next: Role, keepDetail = false) {
@@ -96,9 +100,19 @@ function Workspace({ username, onSignOut }: { username: string; onSignOut: () =>
 
   return <div className="workspace">
     <a className="skip" href="#content">Saltar al contenido</a>
-    <aside className="sidebar">
-      <div className="brand"><img src="/pse.png" alt="" /><div><strong>Señalización</strong><span>Operación en tienda</span></div></div>
-      <nav aria-label="Navegación principal">
+    <aside className="sidebar" onKeyDown={event => {
+      if (event.key === 'Escape' && menuOpen) {
+        setMenuOpen(false)
+        menuToggle.current?.focus()
+      }
+    }}>
+      <div className="sidebar-header">
+        <div className="brand"><img src="/pse.png" alt="" /><div><strong>Señalización</strong><span>Operación en tienda</span></div></div>
+        <button ref={menuToggle} className="mobile-nav-toggle" type="button" aria-expanded={menuOpen} aria-controls="workspace-nav" onClick={() => setMenuOpen(open => !open)}>
+          {menuOpen ? <X size={19} /> : <Menu size={19} />}Menú
+        </button>
+      </div>
+      <nav id="workspace-nav" className={menuOpen ? 'nav-open' : undefined} aria-label="Navegación principal">
         {sections.map(({ id, icon: Icon, label }) => <button key={id} onClick={() => navigate(id)} aria-current={page === id ? 'page' : undefined} className={page === id ? 'nav-active' : ''}><Icon size={19} /><span>{label}</span>{id === 'review' && pending > 0 && <b>{pending}</b>}</button>)}
       </nav>
     </aside>

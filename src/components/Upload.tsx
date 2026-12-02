@@ -32,7 +32,7 @@ export function Upload({ role, onSave }: { role: Role; onSave: (name: string, ro
       <input ref={input} id="excel" type="file" accept=".xlsx" hidden disabled={!enabled || busy} onChange={event => { select(event.target.files?.[0]); event.target.value = '' }} />
       <div className={'dropzone' + (dragging ? ' drop-active' : '')} onDragOver={event => { event.preventDefault(); if (enabled && !busy) setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={event => { event.preventDefault(); setDragging(false); select(event.dataTransfer.files[0]) }}>
         <span className="upload-icon">{selected ? <FileSpreadsheet size={25} /> : <UploadCloud size={25} />}</span>
-        <strong>{selected?.name ?? 'Arrastra tu archivo Excel aquí'}</strong>
+        <strong>{selected?.name ?? <><span className="drop-title-desktop">Arrastra tu archivo Excel aquí</span><span className="drop-title-mobile">Adjunta tu archivo Excel</span></>}</strong>
         <small>{selected ? Math.max(1, Math.round(selected.size / 1024)) + ' KB' : 'Formato .xlsx · Máximo 2 MB'}</small>
         <button className="btn secondary" disabled={!enabled || busy} onClick={() => input.current?.click()}>{selected ? 'Cambiar archivo' : 'Seleccionar archivo'}</button>
         {selected && <button className="icon-btn remove" aria-label="Quitar archivo" disabled={busy} onClick={() => { setSelected(null); setError('') }}><X size={18} /></button>}

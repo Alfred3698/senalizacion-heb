@@ -9,7 +9,7 @@ export function StatusBadge({ status }: { status: Status | 'Válido' | 'Con erro
   return <span className={'badge ' + tone}><i />{status}</span>
 }
 
-export function DataTable<T>({ items, columns, identify, empty }: { items: T[]; columns: { label: string; cell: (item: T) => ReactNode }[]; identify: (item: T) => string | number; empty: string }) {
+export function DataTable<T>({ items, columns, identify, empty }: { items: T[]; columns: { label: string; cell: (item: T) => ReactNode; hideOnMobile?: boolean }[]; identify: (item: T) => string | number; empty: string }) {
   const [page, setPage] = useState(0)
   const perPage = 8
   const current = Math.min(page, Math.max(0, Math.ceil(items.length / perPage) - 1))
@@ -17,8 +17,16 @@ export function DataTable<T>({ items, columns, identify, empty }: { items: T[]; 
   if (!items.length) return <p className="empty">{empty}</p>
   return <>
     <div className="scroll-table" tabIndex={0} aria-label="Tabla desplazable">
-      <table><thead><tr>{columns.map(column => <th scope="col" key={column.label}>{column.label}</th>)}</tr></thead>
-        <tbody>{items.slice(start, start + perPage).map(item => <tr key={identify(item)}>{columns.map(column => <td key={column.label}>{column.cell(item)}</td>)}</tr>)}</tbody>
+      <table role="table">
+        <thead role="rowgroup"><tr role="row">{columns.map(column =>
+          <th scope="col" role="columnheader" key={column.label} className={column.hideOnMobile ? 'desktop-column' : undefined}>{column.label}</th>
+        )}</tr></thead>
+        <tbody role="rowgroup">{items.slice(start, start + perPage).map(item => <tr role="row" key={identify(item)}>
+          {columns.map(column => <td role="cell" key={column.label} className={column.hideOnMobile ? 'desktop-column' : undefined}>
+            <span className="mobile-cell-label" aria-hidden="true">{column.label}</span>
+            <div className="cell-value">{column.cell(item)}</div>
+          </td>)}
+        </tr>)}</tbody>
       </table>
     </div>
     {items.length > perPage && <div className="pagination">
@@ -35,7 +43,7 @@ export function BatchTable({ batches, onSelect }: { batches: Batch[]; onSelect: 
     { label: 'Fecha de carga', cell: batch => formatDate(batch.createdAt) },
     { label: 'Registros', cell: batch => batch.rows.length },
     { label: 'Estatus', cell: batch => <StatusBadge status={batch.status} /> },
-    { label: 'Detalle', cell: batch => <button className="icon-btn" aria-label={'Ver ' + batch.name} onClick={() => onSelect(batch)}><ArrowUpRight size={17} /></button> },
+    { label: 'Detalle', hideOnMobile: true, cell: batch => <button className="icon-btn" aria-label={'Ver ' + batch.name} onClick={() => onSelect(batch)}><ArrowUpRight size={17} /></button> },
   ]} />
 }
 
