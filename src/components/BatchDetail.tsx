@@ -5,7 +5,7 @@ import type { Batch, Role } from '../inventory/model'
 
 export type BatchAction = 'submit' | 'approve' | 'reject' | 'publish'
 
-export function BatchDetail({ batch, role, onBack, onAction, onDiscard, onSwitchToReview }: { batch: Batch; role: Role; onBack: () => void; onAction: (action: BatchAction, comments?: string) => void; onDiscard: () => void; onSwitchToReview: () => void }) {
+export function BatchDetail({ batch, role, onBack, onAction, onDiscard }: { batch: Batch; role: Role; onBack: () => void; onAction: (action: BatchAction, comments?: string) => void; onDiscard: () => void }) {
   const [comments, setComments] = useState('')
   const [errorsOnly, setErrorsOnly] = useState(false)
   const errors = batch.rows.filter(row => row.issue)
@@ -32,7 +32,6 @@ export function BatchDetail({ batch, role, onBack, onAction, onDiscard, onSwitch
           <label>Comentarios<textarea value={comments} maxLength={500} placeholder="Escribe una observación para BDM" onChange={event => setComments(event.target.value)} /></label>
         </section> : <div className="review-hint">
           <p><Info size={17} />Integridad de Anaquel aprueba esta carga.</p>
-          <button className="btn secondary" onClick={onSwitchToReview}>Cambiar a Integridad</button>
         </div>
       )}
       <div className="inner-head"><h3>Detalle de registros</h3>{errors.length > 0 && <label><input type="checkbox" checked={errorsOnly} onChange={event => setErrorsOnly(event.target.checked)} /> Solo errores</label>}</div>

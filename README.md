@@ -53,6 +53,16 @@ Vite también usa el puerto 3000. Detén el contenedor antes de usarlo, o ejecut
 
 Inicia sesión con el usuario `eichibi` y la contraseña `1234`. La sesión se mantiene al recargar la pestaña. El selector junto al usuario permite pasar entre **BDM**, **Integridad** y **Etiquetas** durante el recorrido. Las credenciales son fijas y se incluyen en el frontend para la demostración.
 
+Cada perfil muestra únicamente las secciones de su función:
+
+| Perfil | Secciones visibles | Pantalla de entrada |
+| --- | --- | --- |
+| BDM | Inicio, Carga de artículos e Histórico | Carga de artículos |
+| Integridad | Inicio, Sanity Check, Altas y bajas e Histórico | Sanity Check, filtro En revisión |
+| Etiquetas | Sanity Check, Etiquetas TAG, Altas y bajas e Histórico | Sanity Check, filtro Aprobado |
+
+Los accesos de Inicio y las notificaciones respetan estas secciones. El cambio de perfil para la demostración se realiza desde el selector junto al usuario.
+
 1. Con el perfil **BDM**, pulsa **Seleccionar archivo** y adjunta un Excel. Puedes usar [CargaSku-2026-02-10.xlsx](../requerimientos/CargaSku-2026-02-10.xlsx) o descargar la plantilla. Pulsa **Validar archivo**.
 2. Revisa el detalle y pulsa **Enviar a Sanity Check**.
 3. Selecciona el perfil **Integridad**. Abre la carga en la cola, añade un comentario si corresponde y aprueba.
