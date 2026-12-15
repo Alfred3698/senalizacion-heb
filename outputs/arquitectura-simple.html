@@ -1,0 +1,79 @@
+<div id="pse-simple-architecture">
+  <h3>Todo esto ocurre en tu Mac</h3>
+  <div class="pse-route" role="group" aria-label="Los archivos del proyecto pasan por Vite, que entrega la página a tu navegador.">
+    <figure>
+      <svg viewBox="0 0 190 136" role="img" aria-label="Archivos de código: pantallas, reglas y estilos">
+        <g transform="matrix(.85 .15 -.3 .8 45 7)" stroke="var(--pse-edge)" stroke-width="1" stroke-linejoin="round">
+          <path d="M14 12h130v114H14z" fill="var(--muted)"/>
+          <path d="M7 6h130v114H7z" fill="var(--background)"/>
+          <path d="M0 0h130v114H0z" fill="var(--background)"/>
+          <path d="M0 0h130v23H0z" fill="var(--muted)"/>
+          <path d="M15 38h62m-51 14h72m-72 14h48m-48 14h64M15 94h54" fill="none" stroke="var(--pse-rule)" stroke-width="3"/>
+          <path d="m17 8-5 4 5 4m12-8 5 4-5 4" fill="none" stroke="var(--foreground)"/>
+        </g>
+      </svg>
+      <figcaption><strong>Archivos del proyecto</strong><span>React · TypeScript · CSS</span></figcaption>
+    </figure>
+    <div class="pse-link"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><defs><marker id="pse-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="m1 1 7 4-7 4" fill="none" stroke="currentColor"/></marker></defs><line class="horizontal" x1="0" y1="50%" x2="95%" y2="50%" marker-end="url(#pse-arrow)"/><line class="vertical" x1="50%" y1="0" x2="50%" y2="90%" marker-end="url(#pse-arrow)"/></svg></div>
+    <figure>
+      <svg viewBox="0 0 190 136" role="img" aria-label="Servidor de desarrollo Vite, con entrada por el puerto 3000">
+        <g transform="matrix(.9 .15 -.3 .8 42 7)" stroke="var(--pse-edge)" stroke-width="1" stroke-linejoin="round">
+          <path d="M116 0l5 4v122l-5-4zM0 122h116l5 4H5z" fill="var(--muted)"/>
+          <path d="M0 0h116v122H0z" fill="var(--background)"/>
+          <path d="M12 15h92v25H12zM12 49h92v25H12zM12 83h92v25H12z" fill="var(--muted)"/>
+          <path d="M23 28h49m-49 34h49m-49 34h49" stroke="var(--pse-rule)" fill="none"/>
+          <circle cx="91" cy="28" r="3" fill="var(--foreground)"/><circle cx="91" cy="62" r="3" fill="var(--foreground)"/><circle cx="91" cy="96" r="3" fill="var(--foreground)"/>
+        </g>
+      </svg>
+      <figcaption><strong>Vite entrega la página</strong><span>Puerta de entrada: 3000</span></figcaption>
+    </figure>
+    <div class="pse-link"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><line class="horizontal" x1="0" y1="50%" x2="95%" y2="50%" marker-end="url(#pse-arrow)"/><line class="vertical" x1="50%" y1="0" x2="50%" y2="90%" marker-end="url(#pse-arrow)"/></svg></div>
+    <figure>
+      <svg viewBox="0 0 190 136" role="img" aria-label="Navegador con la pantalla de carga, una tabla de artículos y almacenamiento local">
+        <rect x="4" y="10" width="182" height="116" rx="5" fill="var(--background)" stroke="var(--pse-edge)"/>
+        <path d="M4 32h182" stroke="var(--pse-edge)" fill="none"/>
+        <circle cx="14" cy="21" r="2" fill="var(--pse-edge)"/><circle cx="22" cy="21" r="2" fill="var(--pse-edge)"/>
+        <rect x="36" y="16" width="131" height="10" rx="3" fill="var(--muted)"/>
+        <path d="M5 33h35v92H9q-4 0-4-4z" fill="var(--muted)"/>
+        <path d="M13 45h19m-19 12h19m-19 12h19m-19 12h19" stroke="var(--pse-rule)" fill="none" stroke-width="2"/>
+        <rect x="49" y="41" width="126" height="33" rx="3" fill="var(--accent)" stroke="var(--pse-rule)" stroke-dasharray="3 3"/>
+        <path d="M51 84h122v30H51zM51 94h122M51 104h122M90 84v30M132 84v30" stroke="var(--pse-rule)" fill="none"/>
+      </svg>
+      <figcaption><strong>Tu navegador la ejecuta</strong><span>localhost:3000</span></figcaption>
+    </figure>
+  </div>
+  <hr>
+  <h3>Dentro de tu navegador</h3>
+  <div class="pse-local" role="group" aria-label="El Excel se lee en el navegador, se valida y sus registros se guardan en ese navegador.">
+    <div><i data-lucide="file-spreadsheet" aria-hidden="true"></i><strong>Tu Excel</strong></div>
+    <i data-lucide="arrow-right" aria-hidden="true"></i>
+    <div><i data-lucide="clipboard-check" aria-hidden="true"></i><strong>Validar y aprobar</strong></div>
+    <i data-lucide="arrow-right" aria-hidden="true"></i>
+    <div><i data-lucide="hard-drive" aria-hidden="true"></i><strong>Guardar aquí</strong><span class="text-small">localStorage</span></div>
+  </div>
+</div>
+<style>
+#pse-simple-architecture{--pse-edge:color-mix(in srgb,var(--foreground) 45%,var(--background));--pse-rule:color-mix(in srgb,var(--foreground) 24%,var(--background));color:var(--foreground)}
+#pse-simple-architecture .pse-route{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr) 32px minmax(0,1fr);align-items:start;gap:4px;margin-block:calc(var(--font-size-base)*1) calc(var(--font-size-base)*1.5)}
+#pse-simple-architecture figure{margin:0;min-width:0}
+#pse-simple-architecture figure>svg{width:100%;display:block;height:auto}
+#pse-simple-architecture figcaption{display:flex;flex-direction:column;gap:4px;margin-top:8px;text-align:center}
+#pse-simple-architecture strong{font-weight:500}
+#pse-simple-architecture figcaption span{color:var(--muted-foreground)}
+#pse-simple-architecture .pse-link{height:120px;display:grid;align-items:center;color:var(--muted-foreground)}
+#pse-simple-architecture .pse-link svg{width:100%;height:20px;overflow:visible}
+#pse-simple-architecture .vertical{display:none}
+#pse-simple-architecture h3{margin-bottom:calc(var(--font-size-base)*.5)}
+#pse-simple-architecture .pse-local{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr);align-items:center;gap:8px;margin-top:calc(var(--font-size-base)*1.25)}
+#pse-simple-architecture .pse-local>div{display:flex;align-items:center;flex-direction:column;text-align:center;gap:8px;min-width:0}
+#pse-simple-architecture .pse-local>div>svg{width:30px;height:30px}
+@media(max-width:560px){
+ #pse-simple-architecture .pse-route{grid-template-columns:1fr;gap:0}
+ #pse-simple-architecture figure{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;align-items:center}
+ #pse-simple-architecture figcaption{text-align:left;margin:0}
+ #pse-simple-architecture .pse-link{height:30px;width:130px}
+ #pse-simple-architecture .pse-link svg{height:30px}
+ #pse-simple-architecture .horizontal{display:none}
+ #pse-simple-architecture .vertical{display:inline}
+}
+</style>
