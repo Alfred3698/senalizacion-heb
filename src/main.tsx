@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, Bell, CalendarDays, ClipboardCheck, FileSpreadsheet, History, House, ListChecks, LogOut, Menu, Search, Tag, Info, ArrowUpRight, X } from 'lucide-react'
+import { ArrowRight, Bell, BookOpen, CalendarDays, ClipboardCheck, FileSpreadsheet, History, House, ListChecks, LogOut, Menu, Search, Tag, Info, ArrowUpRight, X } from 'lucide-react'
 import { BatchDetail, type BatchAction } from './components/BatchDetail'
 import { BatchTable } from './components/Tables'
 import { Upload } from './components/Upload'
@@ -9,7 +9,9 @@ import { cancel, transition, type Batch, type CancelReason, type Day, type Role,
 import { load, save } from './inventory/storage'
 import { Login } from './auth/Login'
 import { endSession, restoreSession, roles } from './auth/session'
+import { Documentation } from './docs/Documentation'
 import './style.css'
+import './docs/docs.css'
 
 const sections = [
   { id: 'home', icon: House, label: 'Inicio', title: 'Artículos sin inventario', description: 'Gestiona la señalización de artículos temporalmente no disponibles.' },
@@ -18,13 +20,14 @@ const sections = [
   { id: 'labels', icon: Tag, label: 'Etiquetas TAG', title: 'Etiquetas TAG', description: 'Consulta las etiquetas activas y prepara la impresión del lote.' },
   { id: 'movements', icon: ListChecks, label: 'Altas y bajas', title: 'Altas y bajas', description: 'Consulta los cambios de estado y registra cancelaciones por sucursal.' },
   { id: 'history', icon: History, label: 'Histórico', title: 'Histórico de artículos', description: 'Consulta la trazabilidad de artículos temporalmente no disponibles.' },
+  { id: 'docs', icon: BookOpen, label: 'Documentación', title: 'Documentación', description: 'Conoce el proceso, la arquitectura y las reglas del sistema.' },
 ] as const
 
 type Page = typeof sections[number]['id']
 const pagesByRole: Record<Role, readonly Page[]> = {
-  BDM: ['home', 'upload', 'history'],
-  Integridad: ['home', 'review', 'movements', 'history'],
-  Etiquetas: ['review', 'labels', 'movements', 'history'],
+  BDM: ['home', 'upload', 'history', 'docs'],
+  Integridad: ['home', 'review', 'movements', 'history', 'docs'],
+  Etiquetas: ['review', 'labels', 'movements', 'history', 'docs'],
 }
 const entryPageByRole: Record<Role, Page> = { BDM: 'upload', Integridad: 'review', Etiquetas: 'review' }
 const canAccessPage = (role: Role, page: Page) => pagesByRole[role].includes(page)
@@ -169,6 +172,7 @@ function Workspace({ username, onSignOut }: { username: string; onSignOut: () =>
             </div>
             <BatchTable key={page + query + reviewStatus} batches={shown} onSelect={select} />
           </section>}
+          {page === 'docs' && <Documentation />}
           {page === 'labels' && <Labels state={state} />}
           {(page === 'movements' || page === 'history') && <Reports key={page} state={state} role={role} view={page} onCancel={cancelMovement} />}
         </>}
