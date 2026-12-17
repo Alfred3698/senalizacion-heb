@@ -9,12 +9,12 @@ export function StatusBadge({ status }: { status: Status | 'Válido' | 'Con erro
   return <span className={'badge ' + tone}><i />{status}</span>
 }
 
-export function DataTable<T>({ items, columns, identify, empty }: { items: T[]; columns: { label: string; cell: (item: T) => ReactNode; hideOnMobile?: boolean }[]; identify: (item: T) => string | number; empty: string }) {
+export function DataTable<T>({ items, columns, identify, empty }: { items: T[]; columns: { label: string; cell: (item: T) => ReactNode; hideOnMobile?: boolean }[]; identify: (item: T) => string | number; empty: ReactNode }) {
   const [page, setPage] = useState(0)
   const perPage = 8
   const current = Math.min(page, Math.max(0, Math.ceil(items.length / perPage) - 1))
   const start = current * perPage
-  if (!items.length) return <p className="empty">{empty}</p>
+  if (!items.length) return <div className="empty">{empty}</div>
   return <>
     <div className="scroll-table" tabIndex={0} aria-label="Tabla desplazable">
       <table role="table">
@@ -37,8 +37,8 @@ export function DataTable<T>({ items, columns, identify, empty }: { items: T[]; 
   </>
 }
 
-export function BatchTable({ batches, onSelect }: { batches: Batch[]; onSelect: (batch: Batch) => void }) {
-  return <DataTable items={batches} identify={batch => batch.id} empty="No hay cargas para esta consulta." columns={[
+export function BatchTable({ batches, empty, onSelect }: { batches: Batch[]; empty: ReactNode; onSelect: (batch: Batch) => void }) {
+  return <DataTable items={batches} identify={batch => batch.id} empty={empty} columns={[
     { label: 'Archivo', cell: batch => <button className="file-row" onClick={() => onSelect(batch)}><FileSpreadsheet size={18} /><span>{batch.name}</span></button> },
     { label: 'Fecha de carga', cell: batch => formatDate(batch.createdAt) },
     { label: 'Registros', cell: batch => batch.rows.length },

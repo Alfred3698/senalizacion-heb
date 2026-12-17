@@ -51,7 +51,7 @@ Vite también usa el puerto 3000. Detén el contenedor antes de usarlo, o ejecut
 
 ## Acceso y recorrido de demostración
 
-Inicia sesión con el usuario `eichibi` y la contraseña `1234`. La sesión se mantiene al recargar la pestaña. El selector junto al usuario permite pasar entre **BDM**, **Integridad** y **Etiquetas** durante el recorrido. Las credenciales son fijas y se incluyen en el frontend para la demostración.
+Inicia sesión con el usuario `eichibi` y la contraseña `1234`. La sesión se mantiene al recargar la pestaña. El selector **Perfil** permite pasar entre **BDM**, **Integridad** y **Etiquetas** durante el recorrido. Las credenciales son fijas y se incluyen en el frontend para la demostración.
 
 Cada perfil muestra únicamente las secciones de su función:
 
@@ -63,7 +63,7 @@ Cada perfil muestra únicamente las secciones de su función:
 
 La sección **Documentación** está disponible para todos los perfiles. Incluye el proceso, la arquitectura actual y la propuesta, el mapa del sistema y las reglas del archivo.
 
-Los accesos de Inicio y las notificaciones respetan estas secciones. El cambio de perfil para la demostración se realiza desde el selector junto al usuario.
+El número junto a la pantalla de entrada indica las cargas que esperan una acción del perfil. El perfil se cambia desde el selector **Perfil**, al pie de la columna lateral o en la parte superior en móvil.
 
 1. Con el perfil **BDM**, pulsa **Seleccionar archivo** y adjunta un Excel. Puedes usar [CargaSku-2026-02-10.xlsx](../requerimientos/CargaSku-2026-02-10.xlsx) o descargar la plantilla. Pulsa **Validar archivo**.
 2. Revisa el detalle y pulsa **Enviar a Sanity Check**.

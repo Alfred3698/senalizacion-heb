@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Printer, Tag, Info } from 'lucide-react'
 import { activeItems, type CancelReason, type Role, type State } from '../inventory/model'
 import { DataTable, formatDate, StatusBadge } from './Tables'
@@ -9,6 +9,9 @@ export function Reports({ state, role, view, onCancel }: { state: State; role: R
   const [action, setAction] = useState('')
   const [target, setTarget] = useState('')
   const [reason, setReason] = useState<CancelReason>('Entrada en recibo STAR')
+  const dialog = useRef<HTMLDialogElement>(null)
+  const targetRow = state.movements.find(event => event.id === target)?.row
+  useEffect(() => { if (target) dialog.current?.showModal() }, [target])
   const active = activeItems(state.movements)
   const stores = [...new Map(state.movements.map(({ row }) => [row.store, row.storeName])).entries()].sort()
   const filtered = state.movements.filter(event => (!store || event.row.store === store) && (!query.trim() || event.row.sku.includes(query.trim())) && (!action || event.action === action)).reverse()
@@ -28,11 +31,12 @@ export function Reports({ state, role, view, onCancel }: { state: State; role: R
       ...(view === 'history' ? [{ label: 'Archivo', cell: (item: State['movements'][number]) => state.batches.find(batch => batch.id === item.batch)?.name ?? '—' }] : []),
       ...(view === 'movements' && role === 'Etiquetas' ? [{ label: 'Acción', cell: (item: State['movements'][number]) => [...active.values()].some(event => event.id === item.id) ? <button className="btn secondary" onClick={() => setTarget(item.id)}>Registrar baja</button> : '—' }] : []),
     ]} />
-    {target && <form className="detail-actions" onSubmit={event => { event.preventDefault(); onCancel(target, reason); setTarget('') }}>
+    {targetRow && <dialog ref={dialog} aria-labelledby="cancel-title" onClose={() => setTarget('')}><form onSubmit={event => { event.preventDefault(); dialog.current?.close(); onCancel(target, reason) }}>
+      <div><h2 id="cancel-title">Registrar baja</h2><p>SKU {targetRow.sku} en {targetRow.storeName}. La etiqueta dejará de estar activa.</p></div>
       <label>Motivo de la baja<select value={reason} onChange={event => setReason(event.target.value as CancelReason)}><option>Entrada en recibo STAR</option><option>Cut-in comercial</option></select></label>
-      <button type="button" className="btn secondary" onClick={() => setTarget('')}>Cancelar</button>
-      <button className="btn primary">Confirmar baja</button>
-    </form>}
+      <div className="actions"><button type="button" className="btn secondary" onClick={() => dialog.current?.close()}>Cancelar</button>
+        <button className="btn primary">Confirmar baja</button></div>
+    </form></dialog>}
   </section>
 }
 
@@ -57,7 +61,7 @@ export function Labels({ state }: { state: State }) {
       <label>Carga<select value={batchId} onChange={event => { setBatchId(event.target.value); setPage(0) }}><option value="">Todos los lotes</option>{state.batches.filter(batch => batch.status === 'Publicado').map(batch => <option key={batch.id} value={batch.id}>{batch.name}</option>)}</select></label>
     </div>
     <p className="notice"><Info size={17} />La impresión usa los datos del Excel. Las etiquetas sin UPC se muestran sin código de barras.</p>
-    {!labels.length && <p className="empty"><Tag size={18} />No hay etiquetas activas para esta selección.</p>}
+    {!labels.length && <div className="empty"><Tag size={24} /><p>No hay etiquetas activas para esta selección.</p></div>}
     <div className="labels-grid">{labels.map(({ id, row }, index) => <article key={id} className={'label-ticket' + (Math.floor(index / 32) === page ? '' : ' hidden-preview')}>
       <strong>No Disponible Temporalmente</strong><span>{row.description ?? `Artículo ${row.sku}`}</span>
       <small>{row.planogram && `${row.planogram} · `}Fecha de impresión {formatDate(new Date().toISOString())}</small>
