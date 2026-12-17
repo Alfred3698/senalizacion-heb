@@ -6,7 +6,7 @@ import { BubbleMap } from './BubbleMap'
 
 const contents = [
   ['proceso', 'Proceso'], ['arquitectura', 'Arquitectura'], ['mapa', 'Mapa del sistema'], ['perfiles', 'Perfiles'],
-  ['archivo', 'Archivo Excel'], ['migracion', 'Paso a producción'], ['codigo', 'Código y operación'],
+  ['archivo', 'Archivo Excel'],
 ] as const
 
 function Table({ head, rows }: { head: string[]; rows: string[][] }) {
@@ -62,32 +62,6 @@ export function Documentation() {
           ['Proveedor', 'No', 'Se muestra en el detalle de la carga'],
         ]} />
         <p className="docs-text">Un SKU solo puede aparecer una vez por sucursal. Una carga con errores no puede enviarse a revisión.</p>
-      </Section>
-      <Section id="migracion" title="Paso a producción" intro="Qué reemplaza cada pieza de la demostración en la arquitectura objetivo.">
-        <Table head={['Tema', 'Hoy', 'Objetivo']} rows={[
-          ['Identidad', 'Usuario de demostración y selector de perfil', 'Usuarios reales con permisos verificados en la API'],
-          ['Reglas', 'Se ejecutan en el navegador', 'La API vuelve a validar cada carga y transición'],
-          ['Datos', 'localStorage de cada navegador', 'SQL Server compartido, con transacciones'],
-          ['Bajas', 'Registro manual', 'Eventos de STAR y cut-in, con contratos por definir'],
-          ['Elegibilidad', 'Revisión manual', 'Consulta a un catálogo autorizado'],
-          ['Publicación', 'Nginx en Docker', 'IIS con el .NET Hosting Bundle'],
-        ]} />
-      </Section>
-      <Section id="codigo" title="Código y operación" intro="Dónde está cada parte del proyecto y cómo ejecutarlo.">
-        <Table head={['Ruta', 'Contenido']} rows={[
-          ['src/main.tsx', 'Navegación, permisos por perfil y estado general'],
-          ['src/auth', 'Inicio y cierre de sesión de la demostración'],
-          ['src/inventory', 'Reglas, lectura del Excel y almacenamiento'],
-          ['src/components', 'Carga, detalle, tablas, etiquetas y reportes'],
-          ['src/docs', 'Esta documentación'],
-          ['tests', 'Pruebas de reglas, lectura del Excel y sesión'],
-        ]} />
-        <dl className="docs-commands">
-          <div><dt>Desarrollo local</dt><dd><code>npm ci && npm run dev</code></dd></div>
-          <div><dt>Pruebas</dt><dd><code>npm test</code></dd></div>
-          <div><dt>Compilación</dt><dd><code>npm run build</code></dd></div>
-          <div><dt>Despliegue con Docker</dt><dd><code>docker compose up --build -d --wait</code></dd></div>
-        </dl>
       </Section>
     </div>
   </div>
