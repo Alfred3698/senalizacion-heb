@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { signIn } from './session'
+import { AppLockup } from '../components/AppLockup'
 
 export function Login({ onAuthenticated }: { onAuthenticated: (username: string) => void }) {
   const [visible, setVisible] = useState(false)
@@ -27,11 +28,18 @@ export function Login({ onAuthenticated }: { onAuthenticated: (username: string)
   }
 
   return <div className="auth-layout">
+    <header className="masthead">
+      <div className="masthead-inner">
+        <AppLockup />
+        <span className="product-name">Proceso de Señalización Eficiente</span>
+      </div>
+    </header>
     <main className="auth-main">
+      <div className="auth-products" aria-hidden="true" />
       <section className="auth-section" aria-labelledby="auth-title">
-        <img className="auth-logo" src="/heb-logo.png" alt="H-E-B" width="496" height="168" />
+        <span className="eyebrow">Inicio de sesión</span>
         <h1 id="auth-title" tabIndex={-1} ref={heading}>Señalización en tienda</h1>
-        <p>Inicia sesión para cargar, revisar y señalizar artículos sin inventario.</p>
+        <p>Carga, revisa y señaliza artículos sin inventario.</p>
         <form className="auth-form" onSubmit={submit}>
           <label>Usuario<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required /></label>
           <div className="auth-field">
@@ -46,11 +54,5 @@ export function Login({ onAuthenticated }: { onAuthenticated: (username: string)
         </form>
       </section>
     </main>
-    <div className="auth-brand">
-      <svg role="img" aria-label="H-E-B" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice">
-        <image href="/heb-logo.png" x="194.5" y="380.7" width="411.7" height="139.4" />
-        <text x="593.8" y="507" textAnchor="middle" dominantBaseline="central">®</text>
-      </svg>
-    </div>
   </div>
 }

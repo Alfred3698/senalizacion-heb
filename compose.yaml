@@ -2,8 +2,25 @@ name: pse-articulos-sin-inventario
 
 
 services:
+  backend:
+    build:
+      context: ${PSE_BACKEND_DIR:-../senalizacion-heb-backend}
+    volumes:
+      - inventory:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
   frontend:
+    depends_on:
+      backend:
+        condition: service_healthy
     build:
       context: .
     ports:
-      - "${PSE_HOST:-0.0.0.0}:${PSE_PORT:-3000}:8080"
+      - "${PSE_HOST:-127.0.0.1}:${PSE_PORT:-3000}:8080"
+
+volumes:
+  inventory:

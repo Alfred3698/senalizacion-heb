@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import { UploadCloud, FileSpreadsheet, Download, ArrowRight, X, Check, Info } from 'lucide-react'
-import { downloadTemplate, readExcel } from '../inventory/excel'
-import type { Role, Row } from '../inventory/model'
+import { downloadTemplate } from '../inventory/excel'
+import type { Role } from '../inventory/model'
 
-export function Upload({ role, onSave }: { role: Role; onSave: (name: string, rows: Row[]) => void }) {
+export function Upload({ role, onSave }: { role: Role; onSave: (file: File) => Promise<void> }) {
   const input = useRef<HTMLInputElement>(null)
   const [selected, setSelected] = useState<File | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -15,7 +15,7 @@ export function Upload({ role, onSave }: { role: Role; onSave: (name: string, ro
     setBusy(true)
     setError('')
     try {
-      onSave(selected.name, await readExcel(selected))
+      await onSave(selected)
     } catch (failure) {
       setError((failure as Error).message)
     } finally { setBusy(false) }
@@ -34,25 +34,28 @@ export function Upload({ role, onSave }: { role: Role; onSave: (name: string, ro
         <span className="upload-icon">{selected ? <FileSpreadsheet size={28} /> : <UploadCloud size={28} />}</span>
         <strong>{selected?.name ?? <><span className="drop-title-desktop">Arrastra tu archivo Excel aquí</span><span className="drop-title-mobile">Adjunta tu archivo Excel</span></>}</strong>
         <small>{selected ? Math.max(1, Math.round(selected.size / 1024)) + ' KB' : 'Formato .xlsx · Máximo 2 MB'}</small>
-        <button className="btn secondary" disabled={!enabled || busy} onClick={() => input.current?.click()}>{selected ? 'Cambiar archivo' : 'Seleccionar archivo'}</button>
+        <button className={selected ? 'btn secondary' : 'btn primary'} disabled={!enabled || busy} onClick={() => input.current?.click()}>{selected ? 'Cambiar archivo' : 'Seleccionar archivo'}</button>
         {selected && <button className="icon-btn remove" aria-label="Quitar archivo" disabled={busy} onClick={() => { setSelected(null); setError('') }}><X size={18} /></button>}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="upload-actions">
         <button className="btn primary" disabled={!selected || !enabled || busy} onClick={() => void process()}>{busy ? 'Validando…' : 'Validar archivo'}<ArrowRight size={16} /></button>
       </div>
-      {busy && <p className="subtle" role="status">Leyendo y validando el archivo…</p>}
+      {busy && <p className="subtle" role="status">Validando el archivo en el servidor…</p>}
     </section>
-    <aside className="guide">
+    <aside className="panel guide">
       <h2>Antes de cargar</h2>
-      <p>La carga valida el formato y los duplicados. Confirma los requisitos del programa durante la revisión.</p>
+      <p>Se revisan el estatus y el planograma de cada SKU por sucursal. Confirma en Sanity Check los datos que falten en el catálogo y el Excel.</p>
       <ul>
-        <li><Check size={17} />De línea, activo o no compra</li>
+        <li><Check size={17} />Artículo de línea con estatus Activo o No compra</li>
         <li><Check size={17} />Con planograma asignado</li>
         <li><Check size={17} />Cuatro semanas o más sin inventario</li>
         <li><Check size={17} />Una fila por artículo y sucursal</li>
       </ul>
-      <button className="btn secondary" onClick={() => void downloadTemplate().catch(() => setError('No se pudo descargar la plantilla. Intenta de nuevo.'))}><Download size={17} />Descargar plantilla</button>
+      <div className="guide-files">
+        <button className="btn secondary" onClick={() => void downloadTemplate().catch(() => setError('No se pudo descargar la plantilla. Intenta de nuevo.'))}><Download size={17} />Descargar plantilla</button>
+        <a className="btn text-btn" href="/Ejemplo-SKU.xlsx" download><FileSpreadsheet size={17} />Ejemplo con errores</a>
+      </div>
     </aside>
   </div>
 }

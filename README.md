@@ -1,53 +1,42 @@
 # PSE · Artículos sin inventario
 
-Frontend React y TypeScript para la demostración del flujo de señalización. Véase [PLAN.md](PLAN.md) para la trazabilidad de requerimientos.
-
-## Desplegar con Docker Compose
-
-Necesitas Docker Engine con Compose v2 o Docker Desktop. Durante la primera compilación, Docker descarga las imágenes base y las dependencias públicas de npm y SheetJS.
-
-Desde la raíz del repositorio:
-
-```sh
-cd pse-articulos-sin-inventario
-docker compose up --build -d --wait
-```
-
-Abre la aplicación en [http://127.0.0.1:3000/](http://127.0.0.1:3000/). Docker ejecuta las pruebas y la compilación de React antes de iniciar Nginx sin privilegios. El puerto 3000 se publica por HTTP en todas las interfaces IPv4 del servidor. En un VPS, abre `http://IP_PUBLICA:3000/` y permite TCP 3000 en el firewall para las IP autorizadas.
-
-Para limitar el servicio a la interfaz local, ejecuta `PSE_HOST=127.0.0.1 docker compose up -d --wait`.
-
-Comprueba el contenedor:
-
-```sh
-docker compose ps
-curl -fsSI http://127.0.0.1:3000/
-```
-
-Para servirlo con un dominio, limita el puerto 3000 a la interfaz local, apunta el DNS a tu servidor y configura en el mismo servidor un proxy inverso con HTTPS que reenvíe al puerto local 3000. Sirve la app en la raíz del dominio. El acceso y las cargas se administran en el navegador para la demo. Un despliegue con usuarios y permisos reales requiere autenticación y autorización de servidor.
-
-Si el puerto 3000 está ocupado, usa `PSE_PORT=3001 docker compose up --build -d --wait` y ajusta la URL o el proxy.
-
-### Operación
-
-| Acción | Comando desde esta carpeta |
-| --- | --- |
-| Actualizar tras obtener una nueva versión | `docker compose up --build -d --wait` |
-| Revisar los logs | `docker compose logs --tail=100 -f frontend` |
-| Detener el despliegue | `docker compose down` |
+Esta carpeta contiene el frontend en React y TypeScript. El [backend](../senalizacion-heb-backend/README.md) es un proyecto Node.js independiente. Mantén las dos carpetas al mismo nivel y abre [senalizacion-heb.code-workspace](senalizacion-heb.code-workspace) para verlas juntas en VS Code.
 
 ## Desarrollo local
 
-Con Node.js 22.13 o posterior, ejecuta desde esta carpeta:
+Usa Node.js 22.13 o posterior. Desde la carpeta que contiene los dos proyectos, abre dos terminales. Ejecuta `npm ci` la primera vez y cuando cambien las dependencias.
+
+En la primera terminal inicia la API.
 
 ```sh
+cd senalizacion-heb-backend
 npm ci
-npm test
-npm run build
 npm run dev
 ```
 
-Vite también usa el puerto 3000. Detén el contenedor antes de usarlo, o ejecuta `npm run dev -- --port 3001` para usar otro puerto.
+En la segunda inicia la interfaz.
+
+```sh
+cd senalizacion-heb
+npm ci
+npm run dev
+```
+
+Abre [la aplicación](http://localhost:3000/) y comprueba [el estado de la API](http://localhost:3000/api/health). Vite reenvía `/api` a `http://127.0.0.1:3001`. Para cambiar el destino usa `PSE_API_URL` al iniciar Vite. En cada proyecto, `npm test` ejecuta las pruebas y `npm run build` comprueba los tipos. En el frontend también genera los archivos de distribución.
+
+## Desplegar con Docker Compose
+
+Desde `senalizacion-heb`, con Docker Engine y Compose v2 o Docker Desktop, ejecuta lo siguiente.
+
+```sh
+docker compose up --build -d --wait
+docker compose ps
+curl -fsS http://127.0.0.1:3000/api/health
+```
+
+Compose construye ambos proyectos. Puedes indicar otra ruta con `PSE_BACKEND_DIR`. Nginx sirve el frontend y reenvía las solicitudes de la API por la red interna. SQLite se conserva en el volumen `inventory`. El puerto se publica en `127.0.0.1:3000` de forma predeterminada. `PSE_HOST` y `PSE_PORT` permiten ajustar el enlace. Las credenciales y los perfiles son de demostración. Para exponer el servicio a usuarios reales falta integrar la identidad y los permisos de servidor.
+
+Para revisar el servicio usa `docker compose logs --tail=100 -f backend frontend`. Para detenerlo usa `docker compose down`.
 
 ## Acceso y recorrido de demostración
 
@@ -61,16 +50,16 @@ Cada perfil muestra únicamente las secciones de su función:
 | Integridad | Inicio, Sanity Check, Altas y bajas e Histórico | Sanity Check, filtro En revisión |
 | Etiquetas | Sanity Check, Etiquetas TAG, Altas y bajas e Histórico | Sanity Check, filtro Aprobado |
 
-La sección **Documentación** está disponible para todos los perfiles. Incluye el proceso, la arquitectura actual y la propuesta, el mapa del sistema y las reglas del archivo.
+Consulta [DOCUMENTACION.md](DOCUMENTACION.md) para conocer el proceso, los perfiles, las reglas del Excel, el mapa del sistema y la arquitectura actual y propuesta.
 
-El número junto a la pantalla de entrada indica las cargas que esperan una acción del perfil. El perfil se cambia desde el selector **Perfil**, al pie de la columna lateral o en la parte superior en móvil.
+El número junto a la pantalla de entrada indica las cargas que esperan una acción del perfil. Para cambiar de perfil, usa el selector **Perfil** de la barra superior.
 
-1. Con el perfil **BDM**, pulsa **Seleccionar archivo** y adjunta un Excel. Puedes usar [CargaSku-2026-02-10.xlsx](../requerimientos/CargaSku-2026-02-10.xlsx) o descargar la plantilla. Pulsa **Validar archivo**.
-2. Revisa el detalle y pulsa **Enviar a Sanity Check**.
+1. Con el perfil **BDM**, pulsa **Seleccionar archivo** y adjunta un Excel. Puedes usar [CargaSku-2026-02-10.xlsx](tests/fixtures/CargaSku-2026-02-10.xlsx) o descargar la plantilla. Pulsa **Validar archivo**.
+2. Revisa el detalle y pulsa **Enviar a Sanity Check**. Si hay errores, confirma el envío de las filas válidas o cancela para conservar el borrador. Puedes descartarlo y subir otro Excel. Se necesita al menos una fila válida para enviar.
 3. Selecciona el perfil **Integridad**. Abre la carga en la cola, añade un comentario si corresponde y aprueba.
 4. Selecciona el perfil **Etiquetas**. En Sanity Check selecciona el filtro **Aprobado**, abre la carga y elige **Generar lote TAG local**.
-5. Abre **Etiquetas TAG** para previsualizar e imprimir. En **Altas y bajas** puedes registrar manualmente una baja por recibo STAR o cut-in. Confirma el resultado en **Histórico** y filtra por sucursal o SKU.
+5. Abre **Etiquetas TAG** para previsualizar e imprimir. En **Altas y bajas** e **Histórico** consulta los movimientos por sucursal o SKU. Las bajas se reflejan al leer el estatus `5` que STAR establece en la base de Etiquetas. Todos los perfiles tienen acceso de solo lectura a los movimientos que pueden consultar.
 
-Las nuevas sesiones comienzan sin cargas. El navegador guarda los registros importados, estados, comentarios, lotes y movimientos en `localStorage` para el origen de la app. El Excel se lee en memoria en el navegador. Las acciones se habilitan automáticamente según el perfil y el estado de la carga. El lote y las bajas se registran mediante acciones del usuario.
+La API valida el Excel y guarda las cargas nuevas, los estados, los comentarios y los movimientos en SQLite. Una cookie separa los espacios de cada navegador. El historial anterior se conserva en el navegador. Para procesar una carga anterior en la API, vuelve a subir el Excel original. La conexión con la base real de Etiquetas sigue pendiente.
 
-El lector admite `.xlsx` de hasta 2 MB y 2,000 filas. Usa las columnas **Articulo**, **Departamento**, **Sucursal** y **Nombre**. **Descripcion**, **UPC**, **Planograma** y **Proveedor** son opcionales. Si el Excel original carece de UPC, la etiqueta se muestra con SKU y sin código de barras. La elegibilidad comercial se revisa manualmente durante la demo.
+El lector admite `.xlsx` de hasta 2 MB y 2,000 filas. Usa las columnas **Articulo**, **Departamento**, **Sucursal** y **Nombre**. **Descripcion**, **UPC** y **Proveedor** son opcionales. Sin UPC, la etiqueta se muestra con SKU y sin código de barras. Si el archivo incluye **Estatus en tienda** o **Planograma**, completa esos datos en cada fila. Los datos ausentes del formato original se revisan manualmente. Consulta las [reglas de validación](DOCUMENTACION.md#archivo-excel) o prueba el [ejemplo con errores](public/Ejemplo-SKU.xlsx).

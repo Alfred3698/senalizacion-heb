@@ -1,48 +1,42 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BookOpen, ClipboardCheck, FileSpreadsheet, History, House, Info, ListChecks, LogOut, Plus, Search, Tag } from 'lucide-react'
-import { BatchDetail, type BatchAction } from './components/BatchDetail'
+import { ClipboardCheck, FileSpreadsheet, History, House, Info, ListChecks, LogOut, Plus, Search, Tag } from 'lucide-react'
+import { BatchDetail } from './components/BatchDetail'
 import { StatusFilter, WeekCycle } from './components/Home'
 import { BatchTable, formatDate, StatusBadge } from './components/Tables'
 import { Upload } from './components/Upload'
+import { ArticleHistory } from './components/ArticleHistory'
 import { Labels, Reports } from './components/Reports'
-import { cancel, transition, type Batch, type CancelReason, type Day, type Role, type Row, type State, type Status } from './inventory/model'
-import { load, save } from './inventory/storage'
+import type { Batch, BatchAction, Role, State, Status } from './inventory/model'
+import { getInventory, uploadBatch, applyAction, discardDraft } from './inventory/api'
+import { load, save, watchInventory } from './inventory/storage'
 import { Login } from './auth/Login'
 import { endSession, restoreSession, roles } from './auth/session'
-import { Documentation } from './docs/Documentation'
-import '@fontsource-variable/nunito-sans'
-import '@fontsource-variable/rubik'
+import { AppLockup } from './components/AppLockup'
+import './tokens.css'
 import './style.css'
-import './docs/docs.css'
+import './components/history.css'
 
 const sections = [
   { id: 'home', icon: House, label: 'Inicio', short: 'Inicio', title: 'Artículos sin inventario', description: 'Gestiona la señalización de artículos temporalmente no disponibles.' },
   { id: 'upload', icon: FileSpreadsheet, label: 'Carga de artículos', short: 'Carga', title: 'Carga de artículos sin inventario', description: 'Adjunta un archivo Excel, valida los registros y envíalos a revisión.' },
   { id: 'review', icon: ClipboardCheck, label: 'Sanity Check', short: 'Sanity', title: 'Sanity Check', description: 'Revisa y autoriza las cargas para señalización en tienda.' },
   { id: 'labels', icon: Tag, label: 'Etiquetas TAG', short: 'TAG', title: 'Etiquetas TAG', description: 'Consulta las etiquetas activas y prepara la impresión del lote.' },
-  { id: 'movements', icon: ListChecks, label: 'Altas y bajas', short: 'Altas/bajas', title: 'Altas y bajas', description: 'Consulta los cambios de estado y registra cancelaciones por sucursal.' },
-  { id: 'history', icon: History, label: 'Histórico', short: 'Histórico', title: 'Histórico de artículos', description: 'Consulta la trazabilidad de artículos temporalmente no disponibles.' },
-  { id: 'docs', icon: BookOpen, label: 'Documentación', short: 'Docs', title: 'Documentación', description: 'Conoce el proceso, la arquitectura y las reglas del sistema.' },
+  { id: 'movements', icon: ListChecks, label: 'Altas y bajas', short: 'Altas/bajas', title: 'Altas y bajas', description: 'Consulta las altas del lote TAG y las bajas por sucursal. Las bajas se reflejan cuando STAR cambia el estatus del artículo a 5 en la base de Etiquetas.' },
+  { id: 'history', icon: History, label: 'Histórico', short: 'Histórico', title: 'Histórico de artículos', description: 'Consulta las altas y bajas de cada artículo por sucursal.' },
 ] as const
 
 type Page = typeof sections[number]['id']
 const pagesByRole: Record<Role, readonly Page[]> = {
-  BDM: ['home', 'upload', 'history', 'docs'],
-  Integridad: ['home', 'review', 'movements', 'history', 'docs'],
-  Etiquetas: ['review', 'labels', 'movements', 'history', 'docs'],
+  BDM: ['home', 'upload', 'history'],
+  Integridad: ['home', 'review', 'movements', 'history'],
+  Etiquetas: ['review', 'labels', 'movements', 'history'],
 }
 const entryPageByRole: Record<Role, Page> = { BDM: 'upload', Integridad: 'review', Etiquetas: 'review' }
 // Estatus que espera una acción de cada perfil en su pantalla de entrada.
 const taskByRole: Record<Role, Status> = { BDM: 'Nuevo', Integridad: 'En revisión', Etiquetas: 'Aprobado' }
 const canAccessPage = (role: Role, page: Page) => pagesByRole[role].includes(page)
-const dayByRole: Record<Role, Day> = { BDM: 'captura', Integridad: 'martes', Etiquetas: 'noche' }
 const outcomes = { submit: 'Carga enviada a Sanity Check.', approve: 'Carga aprobada para el lote TAG.', reject: 'Carga rechazada. El comentario queda disponible para BDM.', publish: 'Lote TAG generado localmente. Consulta las etiquetas y las altas.' }
-
-function fingerprint(rows: Row[]) {
-  return JSON.stringify(rows.map(({ sku, store, department, storeName, description, upc, planogram, supplier, issue }) =>
-    JSON.stringify([sku, store, department, storeName, description, upc, planogram, supplier, issue])).sort())
-}
 
 function App() {
   const [username, setUsername] = useState(() => restoreSession())
@@ -52,7 +46,16 @@ function App() {
 
 function Workspace({ username, onSignOut }: { username: string; onSignOut: () => void }) {
   const [role, setRole] = useState<Role>('BDM')
-  const [state, setState] = useState(() => load())
+  const [legacy, setLegacy] = useState(() => load())
+  const [remote, setRemote] = useState<State>({ batches: [], movements: [] })
+  const [saving, setSaving] = useState(false)
+  const [connectionError, setConnectionError] = useState('')
+  const revision = useRef(0)
+  useEffect(() => watchInventory(setLegacy), [])
+  const state: State = {
+    batches: [...remote.batches, ...legacy.batches],
+    movements: [...legacy.movements, ...remote.movements],
+  }
   const heading = useRef<HTMLHeadingElement>(null)
   const moveFocus = useRef(true)
   const [page, setPage] = useState<Page>('upload')
@@ -88,28 +91,66 @@ function Workspace({ username, onSignOut }: { username: string; onSignOut: () =>
   function select(item: Batch) {
     setDetail(item.id); setError(''); setNotice('')
   }
-  function commit(next: State, message: string) {
-    setState(next)
+  useEffect(() => {
+    if (saving) return
+    let active = true
+    async function refresh() {
+      const version = ++revision.current
+      try {
+        const result = await getInventory(role)
+        if (!active || version !== revision.current) return
+        setRemote(result.state)
+        setConnectionError('')
+      } catch (failure) {
+        if (active && version === revision.current) setConnectionError((failure as Error).message)
+      }
+    }
+    void refresh()
+    window.addEventListener('focus', refresh)
+    return () => { active = false; window.removeEventListener('focus', refresh) }
+  }, [role, saving])
+
+  async function addDraft(file: File) {
+    setSaving(true)
     setError('')
-    setNotice(save(next) ? message : message + ' El navegador no pudo guardar los cambios para la próxima sesión.')
+    setNotice('')
+    try {
+      const result = await uploadBatch(file, role)
+      setRemote(result.state)
+      setDetail(result.id)
+      const draft = result.state.batches.find(item => item.id === result.id)
+      if (!draft?.rows.some(row => row.issue)) {
+        setNotice(result.existing ? 'Esta carga ya existe. Se abrió su registro.' : 'Archivo validado. Revisa los registros antes de enviarlo.')
+      }
+    } finally { setSaving(false) }
   }
-  function addDraft(name: string, rows: Row[]) {
-    const fileContent = fingerprint(rows)
-    const existing = state.batches.find(item => ['Nuevo', 'En revisión', 'Aprobado'].includes(item.status) && fingerprint(item.rows) === fileContent)
-    if (existing) { select(existing); setNotice('Esta carga ya existe. Se abrió su registro.'); return }
-    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
-    const created: Batch = { id, name, rows, status: 'Nuevo', createdAt: new Date().toISOString(), creator: username }
-    setDetail(created.id)
-    commit({ ...state, batches: [created, ...state.batches] }, 'Archivo validado. Revisa los registros antes de enviarlo.')
-  }
-  function act(action: BatchAction, comments?: string) {
-    if (!batch) return
-    try { commit(transition(state, batch.id, action, role, dayByRole[role], new Date().toISOString(), comments, username), outcomes[action]) }
-    catch (failure) { setError((failure as Error).message) }
-  }
-  function cancelMovement(id: string, reason: CancelReason) {
-    try { commit(cancel(state, id, reason, role, new Date().toISOString()), 'Baja registrada. El movimiento queda registrado en el historial.') }
-    catch (failure) { setError((failure as Error).message) }
+
+  async function act(action: BatchAction | 'discard', comments?: string) {
+    if (!batch || saving) return
+    setSaving(true)
+    setNotice('')
+    setError('')
+    try {
+      if (action === 'discard') {
+        if (role !== 'BDM' || batch.status !== 'Nuevo') return
+        if (legacy.batches.includes(batch)) {
+          const next = { ...legacy, batches: legacy.batches.filter(item => item.id !== batch.id) }
+          if (!save(next)) throw new Error('No se pudo descartar el borrador local.')
+          setLegacy(next)
+        } else {
+          setRemote((await discardDraft(batch.id, role)).state)
+        }
+        navigate('upload')
+        setNotice('Borrador descartado. Ya puedes cargar otro archivo.')
+      } else {
+        const result = await applyAction(batch.id, action, role, comments)
+        setRemote(result.state)
+        setNotice(outcomes[action === 'submitValid' ? 'submit' : action])
+      }
+    } catch (failure) {
+      setError((failure as Error).message)
+      document.getElementById('content')?.scrollIntoView()
+    } finally { setSaving(false) }
   }
 
   function closeDetail() {
@@ -123,34 +164,35 @@ function Workspace({ username, onSignOut }: { username: string; onSignOut: () =>
   </>
   const search = <label className="search"><Search size={17} /><span className="sr-only">Buscar archivo</span><input type="search" value={query} placeholder="Buscar archivo" onChange={event => setQuery(event.target.value)} /></label>
   const empty = <><FileSpreadsheet size={24} /><p>{query || status ? 'No hay cargas que coincidan con el filtro.' : 'Aún no hay cargas. Las nuevas aparecerán aquí.'}</p></>
-  const detailView = batch && <BatchDetail key={batch.id} batch={batch} role={role} heading={page === 'review' ? 'h2' : 'h1'} onBack={closeDetail} onAction={act} onDiscard={() => {
-    closeDetail()
-    commit({ ...state, batches: state.batches.filter(item => item.id !== batch.id) }, 'Borrador descartado.')
-  }} />
+  const detailView = batch && <BatchDetail key={batch.id} batch={batch} role={role} legacy={legacy.batches.includes(batch)}
+    heading={page === 'review' ? 'h2' : 'h1'} onBack={closeDetail} onAction={act} onDiscard={() => void act('discard')} />
 
-  return <div className="workspace">
+  return <div className="workspace" aria-busy={saving}>
     <a className="skip" href="#content">Saltar al contenido</a>
-    <aside className="sidebar">
-      <div className="brand"><img src="/heb-logo.png" alt="H-E-B" width="496" height="168" /><div><strong>PSE</strong><span>Señalización en tienda</span></div></div>
-      <nav aria-label="Navegación principal">
-        {visibleSections.map(({ id, icon: Icon, label, short }) => <button key={id} onClick={() => navigate(id)} aria-current={page === id ? 'page' : undefined}>
-          <Icon size={20} /><span className="nav-full">{label}</span><span className="nav-short" aria-hidden="true">{short}</span>
-          {id === entryPageByRole[role] && tasks > 0 && <b><span className="sr-only">Pendientes: </span>{tasks}</b>}
-        </button>)}
-      </nav>
-      <div className="account">
-        <label htmlFor="workspace-role">Perfil</label>
-        <select id="workspace-role" value={role} onChange={event => changeRole(event.target.value as Role)}>{roles.map(item => <option key={item}>{item}</option>)}</select>
-        <span className="account-user">{username}</span>
-        <button className="icon-btn" onClick={onSignOut} aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={18} /></button>
+    <header className="masthead" inert={saving}>
+      <div className="masthead-inner">
+        <AppLockup />
+        <nav aria-label="Navegación principal">
+          {visibleSections.map(({ id, icon: Icon, label, short }) => <button key={id} onClick={() => navigate(id)} aria-current={page === id ? 'page' : undefined}>
+            <Icon size={20} /><span className="nav-full">{label}</span><span className="nav-short" aria-hidden="true">{short}</span>
+            {id === entryPageByRole[role] && tasks > 0 && <b><span className="sr-only">Pendientes: </span>{tasks}</b>}
+          </button>)}
+        </nav>
+        <div className="account">
+          <label htmlFor="workspace-role">Perfil</label>
+          <select id="workspace-role" value={role} onChange={event => changeRole(event.target.value as Role)}>{roles.map(item => <option key={item}>{item}</option>)}</select>
+          <span className="account-user">{username}</span>
+          <button className="icon-btn" onClick={onSignOut} aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={18} /></button>
+        </div>
       </div>
-    </aside>
-    <main id="content">
+    </header>
+    <main id="content" inert={saving}>
+      {connectionError && <p className="notice error" role="alert">{connectionError} <button className="btn text-btn" onClick={() => window.location.reload()}>Reintentar</button></p>}
       {batch && page !== 'review' ? <>{messages}{detailView}</> : <>
-        <header className="page-head">
-          <div><h1 ref={heading} tabIndex={-1}>{current.title}</h1><p>{current.description}</p></div>
+        {page === 'history' ? <ArticleHistory state={state} heading={heading} title={current.title} description={current.description} /> : <header className="page-head">
+          <div><span className="eyebrow">Señalización en tienda</span><h1 ref={heading} tabIndex={-1}>{current.title}</h1><p>{current.description}</p></div>
           {page === 'home' && canAccessPage(role, 'upload') && <button className="btn primary" onClick={() => navigate('upload')}><Plus size={18} />Nueva carga</button>}
-        </header>
+        </header>}
         {messages}
         {page === 'home' && <>
           <WeekCycle />
@@ -168,17 +210,16 @@ function Workspace({ username, onSignOut }: { username: string; onSignOut: () =>
             <section className="queue" aria-label="Cola de revisión">
               {search}
               {shown.length ? <ul>{shown.map(item => <li key={item.id}><button aria-current={item.id === detail || undefined} onClick={() => select(item)}>
-                <strong>{item.name}</strong><span>{item.rows.length} registros · {formatDate(item.createdAt)}</span><StatusBadge status={item.status} />
+                <strong>{item.name}</strong><span>{item.rows.length} {item.rows.length === 1 ? 'registro' : 'registros'} · {formatDate(item.createdAt)}</span><StatusBadge status={item.status} />
               </button></li>)}</ul> : <div className="empty">{empty}</div>}
             </section>
             <div className="review-detail">{detailView || <div className="panel empty"><ClipboardCheck size={24} /><p>{shown.length ? 'Selecciona una carga de la cola para revisarla.' : 'Cuando haya una carga en la cola, su detalle se abrirá aquí.'}</p></div>}</div>
           </div>
         </>}
-        {page === 'docs' && <Documentation />}
         {page === 'labels' && <Labels state={state} />}
-        {(page === 'movements' || page === 'history') && <Reports key={page} state={state} role={role} view={page} onCancel={cancelMovement} />}
+        {page === 'movements' && <Reports state={state} />}
       </>}
-      <footer>Proceso de Señalización Eficiente · Los datos se guardan en este navegador</footer>
+      <footer>Proceso de Señalización Eficiente · Las nuevas cargas se guardan en el servidor</footer>
     </main>
   </div>
 }

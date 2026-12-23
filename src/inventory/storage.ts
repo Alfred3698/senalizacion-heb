@@ -1,4 +1,4 @@
-import type { Batch, Row, State } from './model.ts'
+import { reconcileLabelStatuses, type Batch, type Row, type State } from './model.ts'
 
 const storageKey = 'pse-inventory-v2'
 const previousKey = 'pse-inventory-v1'
@@ -37,11 +37,21 @@ export function load(storage?: Pick<Storage, 'getItem'>): State {
   try {
     const source = storage ?? localStorage
     const current = readState(source.getItem(storageKey))
-    if (current) return current
+    if (current) return reconcileLabelStatuses(current)
     const previous = readState(source.getItem(previousKey))
-    if (previous) return migrate(previous)
+    if (previous) return reconcileLabelStatuses(migrate(previous))
   } catch { /* Storage can be unavailable or contain invalid data. */ }
   return { batches: [], movements: [] }
+}
+
+// En la demo, una actualización externa del almacenamiento representa una lectura de Etiquetas.
+export function watchInventory(onUpdate: (state: State) => void) {
+  function refresh(event: StorageEvent) {
+    if (event.key !== storageKey || event.storageArea !== localStorage || !event.newValue) return
+    onUpdate(load())
+  }
+  window.addEventListener('storage', refresh)
+  return () => window.removeEventListener('storage', refresh)
 }
 
 export function save(state: State, storage?: Pick<Storage, 'setItem'>): boolean {

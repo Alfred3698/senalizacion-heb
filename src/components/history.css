@@ -1,0 +1,161 @@
+.article-history { font-variant-numeric: tabular-nums }
+.history-title, .history-summary, .history-pager, .trail-body header, .trail-identity, .trail-body li > div {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+}
+.history-title { margin-bottom: var(--space-6) }
+.history-title p { color: var(--text-secondary); font: var(--text-body); margin-top: var(--space-2) }
+.history-title button { flex: none }
+.history-tabs {
+  display: flex; gap: var(--space-8); padding-inline: var(--panel-padding); border-bottom: var(--line);
+}
+.history-tabs button, .history-summary button, .history-open button {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  background: none; border: 0; padding: 0; color: var(--text-control); font: var(--text-label);
+}
+.history-tabs button { min-height: 3.75rem; position: relative }
+.history-tabs button[aria-pressed=true] { font-weight: 800 }
+.history-tabs span {
+  background: var(--bg-muted); font: var(--text-caption);
+  border-radius: var(--radius-full); padding: var(--space-0-5) var(--space-2);
+}
+.history-tabs button[aria-pressed=true], .history-tabs button:hover, .history-summary button:hover { color: var(--text-selected) }
+.history-tabs button[aria-pressed=true] span { background: var(--bg-selected) }
+.history-tabs button[aria-pressed=true]::after {
+  content: ''; position: absolute; inset: auto 0 0; height: var(--border-width-3); background: var(--accent);
+  border-radius: var(--radius-full);
+}
+.history-tools {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);
+  padding: var(--space-5) var(--panel-padding) 0;
+}
+.history-tools .search { flex: 1 }
+.history-tools .search input[type=search] { width: 100% }
+.history-toggle.icon-btn { display: none }
+#history-filters {
+  display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, 13.5rem);
+  flex: 2; gap: var(--space-3); min-width: 44rem;
+}
+#history-filters label {
+  display: flex; align-items: center; color: var(--text-control); position: relative; min-width: 0;
+}
+#history-filters label:not(.store-filter) { padding-left: var(--space-3); z-index: 0 }
+#history-filters svg { position: absolute; left: var(--space-3); color: var(--icon-neutral); pointer-events: none }
+#history-filters select { width: 100%; padding-left: var(--space-10); text-overflow: ellipsis }
+#history-filters input { position: absolute; inset: 0; width: 100%; padding-left: 3.875rem; z-index: -1 }
+.history-summary {
+  flex-wrap: wrap; justify-content: flex-start; gap: 0 var(--space-4); padding: var(--space-2) var(--panel-padding);
+  font: var(--text-caption); color: var(--text-secondary);
+}
+.history-summary button { min-height: 2.25rem; gap: var(--space-1); font-weight: 800 }
+.history-summary button:not(.history-sort) { color: var(--text-selected) }
+.history-sort { margin-left: auto }
+.history-empty { border-top: var(--line); font: var(--text-body) }
+.history-empty h2 { color: var(--text-primary) }
+
+.history-panel table { table-layout: fixed; font: var(--text-body); color: var(--text-control) }
+.history-panel th { background: var(--bg-page); border-top: var(--line); color: var(--text-control) }
+.history-panel th:nth-child(1) { width: 15% }
+.history-panel th:nth-child(2) { width: 21% }
+.history-panel th:nth-child(3) { width: 13% }
+.history-panel th:nth-child(4) { width: 13% }
+.history-panel th:nth-child(5) { width: 14% }
+.history-panel th:last-child { width: 3.5rem }
+.history-panel td { overflow-wrap: anywhere }
+.history-panel tbody tr { cursor: pointer }
+.history-panel tbody tr:focus-within { outline: var(--border-width-2) solid var(--border-focus); outline-offset: -2px }
+.history-sku strong { color: var(--text-primary); font-weight: 600 }
+.history-store { color: var(--text-primary); font-weight: 600 }
+.history-panel td small, .history-date time span {
+  display: block; font: var(--text-caption); color: var(--text-secondary); margin-top: var(--space-0-5);
+}
+.history-file { display: flex; gap: var(--space-2); align-items: center; font: var(--text-caption); color: var(--text-control) }
+.history-file svg { flex: none; color: var(--icon-neutral) }
+.history-source .history-file span, .history-sku small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.history-open button { vertical-align: middle; color: var(--icon-neutral); outline: none }
+.history-panel tbody tr:is(:hover, :focus-within) .history-open button { color: var(--accent) }
+.history-pager { padding: var(--space-2) var(--panel-padding); border-top: var(--line); font: var(--text-caption); color: var(--text-control) }
+.history-pager span:first-child { margin-right: auto; color: var(--text-secondary) }
+
+body:has(.article-trail[open]) { overflow: hidden }
+.article-trail {
+  width: min(100%, 28rem); height: 100%; max-width: 100%; max-height: 100%; margin: 0 0 0 auto;
+  padding: 0; border: 0; color: var(--text-primary); background: var(--bg-surface); overscroll-behavior: contain;
+}
+.article-trail::backdrop { background: rgb(2 6 23 / 40%) }
+.trail-body { min-height: 100%; padding: 0 var(--panel-padding) var(--space-8); font: var(--text-body); overflow-wrap: anywhere }
+.trail-body header { padding-block: var(--space-4); border-bottom: var(--line) }
+.trail-body h2 { font: var(--text-h-section) }
+.trail-identity { flex-wrap: wrap; margin: var(--space-6) 0 var(--space-2) }
+.trail-identity strong { font: var(--text-h-card) }
+.trail-body dl { display: grid; gap: var(--space-3); margin: var(--space-5) 0 var(--space-6); padding-bottom: var(--space-6); border-bottom: var(--line) }
+.trail-body dl div { display: grid; grid-template-columns: 38% 1fr; gap: var(--space-2) }
+.trail-body dt, .trail-body small, .trail-body time { font: var(--text-caption); color: var(--text-secondary) }
+.trail-body dd { margin: 0 }
+.trail-body ol { margin: var(--space-5) 0 0; padding: 0 0 0 var(--space-2); list-style: none }
+.trail-body li { position: relative; display: grid; gap: var(--space-2); padding: 0 0 var(--space-6) var(--space-6) }
+.trail-body li:not(:last-child)::before {
+  content: ''; position: absolute; top: .875rem; left: 0; height: 100%; border-left: var(--line);
+}
+.trail-body li::after {
+  content: ''; position: absolute; left: -5px; top: 9px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--border-strong); box-shadow: 0 0 0 4px var(--bg-surface);
+}
+.trail-body li[aria-current]::after { background: var(--accent); box-shadow: 0 0 0 4px var(--bg-selected) }
+.trail-body li[aria-current] small { color: var(--text-selected) }
+
+@media (max-width: 68rem) {
+  .history-panel :is(th,td):not(:first-child,:last-child) { padding-inline: var(--space-2) }
+  .history-panel th:nth-child(6), .history-source { display: none }
+  .history-panel th:nth-child(3) { width: 16% }
+  .history-panel th:nth-child(4) { width: 18% }
+  .history-panel th:nth-child(5) { width: auto }
+}
+@media (max-width: 64rem) {
+  .history-toggle.icon-btn { display: inline-flex; border: var(--line); border-radius: var(--radius-md); position: relative }
+  .history-toggle b { position: absolute; right: -6px; top: -6px; border-radius: 50%; background: var(--accent); color: var(--on-accent); width: 18px; font-size: .75rem }
+  #history-filters { flex: 1 0 100%; min-width: 0 }
+  #history-filters:not(.expanded) { display: none }
+}
+@media (max-width: 52rem) {
+  #history-filters { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .store-filter { grid-column: 1 / -1 }
+  #history-filters label:not(.store-filter) { display: grid; padding: 0; gap: var(--space-1) }
+  #history-filters input { position: static; padding-inline: var(--space-2); z-index: auto }
+}
+@media (max-width: 48rem) {
+  .history-title { margin-bottom: var(--space-4) }
+  .history-title button { padding: 0; width: 44px; min-height: 44px }
+  .history-title button span { display: none }
+  .history-panel table, .history-panel tbody { display: block }
+  .history-panel thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .history-panel tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto 18px; gap: var(--space-1) var(--space-2);
+    grid-template-areas: 'sku action open' 'store store open' 'date reason open';
+    align-items: center; padding: var(--space-3) var(--panel-padding); border-top: var(--line);
+  }
+  .history-panel tbody tr td { padding: 0; border: 0 }
+  .history-sku { grid-area: sku }
+  .history-action { grid-area: action; justify-self: end }
+  .history-store { grid-area: store; font: var(--text-label) }
+  .history-store small { white-space: nowrap }
+  .history-store small::before { content: '· ' }
+  .history-panel .history-store small, .history-date time span { display: inline }
+  .history-date { grid-area: date }
+  .history-reason { grid-area: reason; justify-self: end }
+  .history-date, .history-reason { font: var(--text-caption); color: var(--text-secondary) }
+  .history-open { grid-area: open }
+}
+@media (max-width: 40rem) {
+  .history-tabs { gap: var(--space-2); justify-content: space-between }
+  .history-tabs button { min-height: 3.125rem; gap: var(--space-1) }
+  .history-tools { padding-top: var(--space-4); gap: var(--space-2) }
+  .history-summary, .history-pager { gap: var(--space-1) }
+  .history-summary button:not(.history-sort) { order: 1; flex-basis: 100%; min-height: 1.75rem }
+}
+@media (max-width: 23rem) {
+  .history-panel { --panel-padding: var(--space-3) }
+  .history-tabs span { padding-inline: var(--space-1) }
+  .history-panel tbody tr { grid-template-areas: 'sku action open' 'store store open' 'date date open' 'reason reason open' }
+  .history-reason { justify-self: start }
+  #history-filters { grid-template-columns: minmax(0, 1fr) }
+}

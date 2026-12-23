@@ -1,0 +1,6 @@
+{
+  "folders": [
+    { "name": "Frontend · H-E-B", "path": "." },
+    { "name": "Backend · H-E-B", "path": "../senalizacion-heb-backend" }
+  ]
+}
